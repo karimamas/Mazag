@@ -1,0 +1,94 @@
+<script>
+/* Bennu in 3D: a small hand-built WebGL model. Head follows the pointer. */
+(function(){
+const cv=document.getElementById('bennuGL'),st=document.getElementById('bstage');if(!cv)return;
+let gl;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true});}catch(e){}
+if(!gl)return;
+const VS='attribute vec3 p;attribute vec3 n;uniform mat4 uP,uM;uniform mat3 uN;varying vec3 vN,vP;void main(){vec4 w=uM*vec4(p,1.);vP=w.xyz;vN=uN*n;gl_Position=uP*w;}';
+const FS='precision mediump float;varying vec3 vN,vP;uniform vec3 uC,uRim;uniform float uS;void main(){vec3 N=normalize(vN),V=normalize(vec3(0.,.2,6.4)-vP),L=normalize(vec3(.5,.85,.75));float d=max(dot(N,L),0.),h=.5+.5*N.y,r=pow(1.-max(dot(N,V),0.),2.6),s=pow(max(dot(N,normalize(L+V)),0.),46.);vec3 c=uC*(.42+.28*h+.5*d)+uRim*r*.2+vec3(1.,.96,.88)*s*uS;gl_FragColor=vec4(c,1.);}';
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+gl.useProgram(pr);const U={};['uP','uM','uN','uC','uRim','uS'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const aP=gl.getAttribLocation(pr,'p'),aN=gl.getAttribLocation(pr,'n');
+/* --- maths --- */
+const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;};
+const T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],S=(x,y,z)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const RX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1];};
+const RY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1];};
+const RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1];};
+const M=(...m)=>m.reduce(mul);
+const nrm=m=>{const a=m[0],b=m[1],c=m[2],d=m[4],e=m[5],f=m[6],g=m[8],h=m[9],i=m[10],A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,det=a*A+b*B+c*C||1;return[A/det,B/det,C/det,(c*h-b*i)/det,(a*i-c*g)/det,(b*g-a*h)/det,(b*f-c*e)/det,(c*d-a*f)/det,(a*e-b*d)/det];};
+const persp=(fov,asp,n,f)=>{const t=1/Math.tan(fov/2);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];};
+/* --- meshes --- */
+function mesh(P,N,I){const m={n:I.length};m.p=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);m.nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.nb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW);m.i=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);return m;}
+function sphere(){const P=[],N=[],I=[],A=28,B=36;for(let a=0;a<=A;a++){const t=a/A*Math.PI;for(let b=0;b<=B;b++){const f=b/B*6.28318,x=Math.sin(t)*Math.cos(f),y=Math.cos(t),z=Math.sin(t)*Math.sin(f);P.push(x,y,z);N.push(x,y,z);}}for(let a=0;a<A;a++)for(let b=0;b<B;b++){const k=a*(B+1)+b;I.push(k,k+B+1,k+1,k+1,k+B+1,k+B+2);}return mesh(P,N,I);}
+const v3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],no:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}};
+/* tube along a smooth curve through pts; r0 -> r1 */
+function tube(pts,r0,r1,bulge){const C=[],n=pts.length,g=i=>pts[Math.max(0,Math.min(n-1,i))];for(let i=0;i<n-1;i++)for(let s=0;s<10;s++){const t=s/10,a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);C.push([0,1,2].map(k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t)));}C.push(pts[n-1]);
+ const P=[],N=[],I=[],R=18,m=C.length;let ref=[1,0,0];for(let i=0;i<m;i++){const tg=v3.no(v3.sub(C[Math.min(m-1,i+1)],C[Math.max(0,i-1)]));let nx=v3.cr(tg,ref);if(Math.hypot(nx[0],nx[1],nx[2])<.01)nx=v3.cr(tg,[0,0,1]);nx=v3.no(nx);const bx=v3.no(v3.cr(nx,tg));ref=bx;const u=i/(m-1),r=(r0+(r1-r0)*u)*(1+(bulge||0)*Math.sin(u*Math.PI));for(let j=0;j<=R;j++){const f=j/R*6.28318,c=Math.cos(f),s=Math.sin(f),d=[nx[0]*c+bx[0]*s,nx[1]*c+bx[1]*s,nx[2]*c+bx[2]*s];P.push(C[i][0]+d[0]*r,C[i][1]+d[1]*r,C[i][2]+d[2]*r);N.push(d[0],d[1],d[2]);}}
+ for(let i=0;i<m-1;i++)for(let j=0;j<R;j++){const k=i*(R+1)+j;I.push(k,k+1,k+R+1,k+1,k+R+2,k+R+1);}return mesh(P,N,I);}
+const SPH=sphere(),ID=T(0,0,0);
+const NECK=tube([[0,.16,.40],[0,.46,.60],[0,.76,.50],[0,.98,.30],[0,1.20,.33]],.125,.078,.0);
+const BEAK=tube([[0,0,.10],[0,-.012,.40],[0,-.05,.80]],.075,.004,0);
+const leg=s=>tube([[.15*s,-.22,.02],[.16*s,-.70,-.07],[.15*s,-1.22,.03]],.030,.026,0);
+const toe=(s,dx,dz)=>tube([[.15*s,-1.215,.03],[.15*s+dx*.5,-1.235,.03+dz*.5],[.15*s+dx,-1.245,.03+dz]],.024,.012,0);
+const crest=s=>tube([[.03*s,.10,-.10],[.07*s,.20,-.34],[.12*s,.15,-.62],[.15*s,.02,-.84]],.022,.004,.2);
+const LEGS=[leg(1),leg(-1)],TOES=[];[1,-1].forEach(s=>{TOES.push(toe(s,0,.27),toe(s,.13*s,.21),toe(s,-.11*s,.21),toe(s,0,-.13));});
+const CREST=[crest(1),crest(-1)];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const BODY=hex('#1E2338'),WING=hex('#2C3352'),INK=hex('#15130F'),MANGO=hex('#F2A93B'),AMBER=hex('#D98E22'),PAPER=hex('#F6F1E8'),RIMW=hex('#F2A93B'),RIMB=hex('#9AA6D0');
+let PV;
+function draw(m,mat,col,spec,rim){gl.uniformMatrix4fv(U.uM,false,new Float32Array(mat));gl.uniformMatrix3fv(U.uN,false,new Float32Array(nrm(mat)));gl.uniform3fv(U.uC,col);gl.uniform3fv(U.uRim,rim||RIMB);gl.uniform1f(U.uS,spec||0);gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,m.nb);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);}
+gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aN);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(0,0,0,0);
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,w,h);PV=mul(persp(.50,w/h,1,20),T(0,-.12,-6.4));gl.uniformMatrix4fv(U.uP,false,new Float32Array(PV));}
+/* state: where Bennu looks (-1..1) */
+let tx=0,ty=0,lx=0,ly=0,by=0,last=-1e9,nod=0;
+function render(t){
+ size();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const bob=Math.sin(t*1.7)*.012,yaw=-.62+by*.3;
+ const root=M(T(0,bob,0),RY(yaw));
+ /* body */
+ draw(SPH,M(root,T(0,-.02,0),RX(-.42),S(.40,.37,.63)),BODY,.18);
+ draw(SPH,M(root,T(0,-.30,-.50),RX(-.62),S(.20,.09,.36)),BODY,.1);
+ [1,-1].forEach(s=>draw(SPH,M(root,T(.335*s,.0,-.10),RX(-.46),RZ(-.10*s),S(.10,.27,.52)),WING,.22));
+ draw(SPH,M(root,T(0,-.20,.04),S(.24,.17,.26)),BODY,.1);
+ draw(NECK,root,BODY,.18);
+ LEGS.forEach(m=>draw(m,root,MANGO,.3,RIMW));TOES.forEach(m=>draw(m,root,AMBER,.2,RIMW));
+ [1,-1].forEach(s=>{draw(SPH,M(root,T(.16*s,-.70,-.07),S(.036,.036,.036)),AMBER,.2,RIMW);});
+ /* head: world aim = pointer, so remove the body turn */
+ const hy=Math.max(-1.25,Math.min(1.25,lx*1.05-yaw)),hp=ly*.55+nod;
+ const head=M(root,T(0,1.22,.34),RY(hy),RX(hp),RZ(-lx*.12));
+ draw(SPH,M(head,S(.165,.155,.20)),BODY,.25);
+ draw(BEAK,head,MANGO,.45,RIMW);
+ CREST.forEach(m=>draw(m,head,INK,.2));
+ [1,-1].forEach(s=>{draw(SPH,M(head,T(.118*s,.035,.075),S(.052,.052,.052)),PAPER,.5,PAPER);draw(SPH,M(head,T(.150*s+lx*.006,.035-ly*.006,.092),S(.026,.026,.026)),INK,.9);});
+}
+function aim(x,y){const r=cv.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.22;tx=Math.max(-1,Math.min(1,(x-cx)/(Math.max(innerWidth,320)*.5)));ty=Math.max(-1,Math.min(1,(y-cy)/(Math.max(innerHeight,320)*.55)));last=performance.now();}
+addEventListener('pointermove',e=>aim(e.clientX,e.clientY),{passive:true});
+addEventListener('pointerdown',e=>aim(e.clientX,e.clientY),{passive:true});
+addEventListener('touchmove',e=>{const q=e.touches[0];if(q)aim(q.clientX,q.clientY);},{passive:true});
+cv.addEventListener('click',()=>{nodT=performance.now();});
+let nodT=-1e9,vis=true,raf=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(now){raf=0;const t=now/1000;
+ if(now-last>2600&&!still){tx=Math.sin(t*.55)*.55;ty=Math.sin(t*.8+1)*.16+.05;}
+ lx+=(tx-lx)*.11;ly+=(ty-ly)*.11;by+=(lx-by)*.05;
+ const k=(now-nodT)/520;nod=k>0&&k<1?Math.sin(k*Math.PI*2)*.28*(1-k):0;
+ render(still?0:t);if(vis)raf=requestAnimationFrame(loop);}
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(loop);}).observe(cv);
+addEventListener('resize',()=>{if(!raf)raf=requestAnimationFrame(loop);});
+st.classList.add('gl');
+cv.__look=(x,y,t)=>{vis=false;lx=tx=x;ly=ty=y;by=x;nod=0;render(t||0);};
+raf=requestAnimationFrame(loop);
+})();
+/* header: frosted once you scroll, and the phone menu */
+(function(){
+const bar=document.getElementById('bar'),mb=document.getElementById('menuBtn'),mp=document.getElementById('mpanel');
+const on=()=>bar.classList.toggle('stuck',scrollY>24);addEventListener('scroll',on,{passive:true});on();
+const set=o=>{mp.classList.toggle('on',o);bar.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);};
+mb.addEventListener('click',()=>set(!mp.classList.contains('on')));
+mp.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
+document.getElementById('bagBtn').addEventListener('click',()=>set(false));
+})();
+</script>

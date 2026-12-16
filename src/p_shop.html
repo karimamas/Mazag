@@ -1,0 +1,191 @@
+<style>
+.shop{overflow:hidden;background:var(--paper);color:var(--ink);padding:72px 0 56px}
+.shophead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;color:var(--stone);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs small{font-weight:400;margin-left:6px;letter-spacing:.05em}
+.custom .tabs{margin:0;flex-wrap:wrap;justify-content:center}
+.rope{position:relative}
+.rope::before{content:"";position:absolute;left:0;right:0;top:5px;height:13px;background:url(rope.png) repeat-x center/auto 100%;filter:drop-shadow(3px 5px 3px rgba(80,50,15,.3));z-index:1}
+.line{position:relative;z-index:2;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity;padding:0 20px 8px;scrollbar-width:none;cursor:grab}
+.line.drag{cursor:grabbing;scroll-snap-type:none}
+.line::-webkit-scrollbar{display:none}
+.item{flex:0 0 auto;width:clamp(138px,12vw,184px);scroll-snap-align:center;border:0;background:transparent;color:var(--ink);padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.item .prod{width:100%;height:auto;aspect-ratio:240/276;overflow:visible;isolation:isolate;filter:drop-shadow(7px 9px 7px rgba(80,50,15,.26));transition:transform .4s cubic-bezier(.2,.7,.2,1);transform-origin:50% 6%}
+.item:hover .prod,.item:focus-visible .prod{transform:translateY(8px) rotate(-2deg)}
+.item .nm{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--stone);opacity:0;transition:opacity .25s}
+.item:hover .nm,.item:focus-visible .nm{opacity:1}
+@media (hover:none){.item .nm{opacity:1}}
+.shopfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:38px}
+.shopfoot h2{margin:0;font-size:clamp(64px,15vw,168px);font-weight:800;letter-spacing:-.055em;line-height:.86}
+.shopfoot .hint{font-size:10px;letter-spacing:.2em;line-height:1.9;text-transform:uppercase;color:var(--stone);text-align:right;margin:0 0 8px}
+.shopfoot .ar{font-size:clamp(24px,4vw,36px);display:block;margin-bottom:6px;color:var(--ink);letter-spacing:0}
+</style>
+<section class="shop" id="shop">
+  <div class="wrap shophead">
+    <div class="tabs" id="tabs" role="group" aria-label="Product type"></div>
+    <span style="display:flex;gap:6px"><button type="button" class="navb" id="prev" aria-label="Previous products">←</button><button type="button" class="navb" id="next" aria-label="Next products">→</button></span>
+  </div>
+  <div class="rope"><div class="line" id="line" tabindex="0" aria-label="Products on the clothesline"></div></div>
+  <div class="wrap shopfoot">
+    <h2>The Line.</h2>
+    <p class="hint"><span class="ar" lang="ar" dir="rtl">على حبل الغسيل</span>Tap a piece to take it down.<br>Drag the line to look along it.</p>
+  </div>
+</section>
+
+<style>
+.hoods{background:#fff;padding:96px 0}
+.hoods .lrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px;margin-top:32px;scrollbar-width:none}
+.hoods .lrow::-webkit-scrollbar{display:none}
+.hoods figure{flex:0 0 auto;width:min(78vw,420px);margin:0;scroll-snap-align:center}
+.hoods img{width:100%;aspect-ratio:1;object-fit:cover;display:block;mix-blend-mode:multiply;filter:brightness(1.07) contrast(1.03)}
+.hoods figcaption{margin-top:10px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+</style>
+<section class="hoods" id="hoods">
+  <div class="wrap rv">
+    <div class="eyebrow" style="color:var(--amber);margin-bottom:14px">COMING TO HOODIES</div>
+    <h2 style="margin:0;font-size:clamp(38px,8vw,76px);font-weight:800;letter-spacing:-.04em;line-height:.98">Say it on<br>the hood.</h2>
+    <p class="lede" style="margin:16px 0 0;font-size:17px;line-height:1.6;font-weight:300;max-width:520px">Embroidered and printed designs on the hood itself, so the message shows when it is up.</p>
+  </div>
+  <div class="lrow" tabindex="0">
+    <figure><img src="hood1.jpg" alt="White hoodie with an embroidered Arabic word and a battery icon on the hood" loading="lazy"><figcaption><span>Low battery</span><span class="ar" lang="ar">فاصل</span></figcaption></figure>
+    <figure><img src="hood2.jpg" alt="Cream hoodie from the back with the phrase Full el Full printed on the hood" loading="lazy"><figcaption><span>Full el Full</span><span class="ar" lang="ar">فل الفل</span></figcaption></figure>
+    <figure><img src="hood3.jpg" alt="Black hoodie with a mango lightning bolt and Arabic lettering embroidered on the hood" loading="lazy"><figcaption><span>Fel Rayeq</span><span class="ar" lang="ar">في الرايق</span></figcaption></figure>
+  </div>
+</section>
+
+<style>
+.custom .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:36px}
+.custom .txt{flex:1 1 320px;min-width:0}
+.custom .try{flex:1 1 300px;min-width:0;background:#fff;border-radius:26px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.custom .try svg{width:100%;max-width:300px;height:auto;isolation:isolate}
+.custom .tabs button{min-height:44px;padding:0 12px}
+.upl{position:relative;display:inline-flex;margin-top:26px}
+.upl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.upl:focus-within{outline:3px solid var(--amber);outline-offset:3px;border-radius:999px}
+#cuMsg{font-size:13px;color:var(--stone);margin-top:12px;min-height:18px}
+</style>
+<section class="sec custom" id="custom">
+  <div class="wrap">
+    <div class="txt rv">
+      <div class="eyebrow" style="color:var(--amber);margin-bottom:14px">MAKE IT YOURS</div>
+      <h2>Your design,<br>our print.</h2>
+      <p class="lede">Send us your own artwork and we print it on any product. Try it on here first.</p>
+      <label class="upl"><span class="pill solid">Upload your design</span><input type="file" id="cuFile" accept="image/*" aria-label="Upload your design"></label>
+      <div id="cuMsg" role="status">The image stays on your device.</div>
+    </div>
+    <div class="try rv"><svg viewBox="0 -34 240 276" id="cuView" role="img" aria-label="Preview of your design on a product"></svg><div class="tabs" id="cuTabs" role="group" aria-label="Product for your design"></div></div>
+  </div>
+</section>
+
+<style>
+.kids{background:#fff}
+.kgrid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:36px}
+.kplay{flex:1 1 320px;min-width:0;background:var(--paper);border-radius:26px;padding:18px}
+.kbook{position:relative;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(21,19,15,.14);overflow:hidden}
+.kbook::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5%;background:var(--mango);z-index:1}
+.kbook svg{display:block;width:100%;height:auto}
+.kbook .fz{cursor:pointer;transition:fill .15s}
+.kpal{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.kpal span{font-size:12px;font-weight:600;letter-spacing:.1em;margin-right:4px}
+.kpal button{width:44px;height:44px;border-radius:999px;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(21,19,15,.25);padding:0}
+.kpal button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.kpal .rs{width:auto;padding:0 14px;border:1.5px solid var(--ink);box-shadow:none;background:transparent;font-size:13px;font-weight:600;color:var(--ink)}
+.kside{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.kfield{display:flex;flex-direction:column;gap:8px}
+.kfield label,.kfield .lb{font-size:13px;font-weight:600;letter-spacing:.06em}
+.kfield input{min-height:54px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 17px 'Alexandria',sans-serif;padding:0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:14px;font-weight:600}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ksteps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:k}
+.ksteps li{counter-increment:k;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;font-weight:300}
+.ksteps li::before{content:counter(k);flex:0 0 30px;height:30px;border-radius:999px;background:var(--mango);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.ksteps b{font-weight:600}
+.soon{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;letter-spacing:.14em;border:1.5px solid currentColor;border-radius:999px;padding:10px 16px;align-self:flex-start}
+</style>
+<section class="sec kids" id="kids">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow" style="color:var(--amber);margin-bottom:14px">PERSONALISED COLORING STORYBOOK</div>
+      <h2>Your kid,<br>the hero.</h2>
+      <p class="lede">Send us a photo and we turn your child into the main character of their own story, drawn as pages they can color in. Try a page now.</p>
+    </div>
+    <div class="kgrid">
+      <div class="kplay rv">
+        <div class="kbook"><svg id="kpage" viewBox="0 0 400 480" role="img" aria-label="A coloring page you can fill in"></svg></div>
+        <div class="kpal" id="kpal" role="group" aria-label="Pick a colour, then tap the drawing"><span>COLOR IT</span></div>
+      </div>
+      <div class="kside rv">
+        <div class="kfield"><label for="kname">Your child’s name</label><input id="kname" type="text" maxlength="12" placeholder="e.g. Nour" autocomplete="off"></div>
+        <div class="kfield"><span class="lb">Pick the adventure</span><div class="chips" id="kthemes" role="group" aria-label="Story theme"></div></div>
+        <ol class="ksteps">
+          <li><span><b>Send a photo</b> and your child’s name.</span></li>
+          <li><span><b>We draw the hero.</b> Our AI studio creates the character and our designers check every page.</span></li>
+          <li><span><b>A book of their own</b>, printed and delivered, with your child on every page.</span></li>
+        </ol>
+        <span class="soon">COMING SOON</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.gifts{background:var(--ink);color:var(--paper)}
+.gifts .lede{color:#d8d1c3}
+.gtools{margin-top:30px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
+.gtools .kfield{flex:1 1 240px;max-width:380px}
+.gtools input[type=text]{min-height:54px;border-radius:999px;border:1.5px solid var(--paper);background:transparent;color:var(--paper);font:600 17px 'Alexandria',sans-serif;padding:0 22px;width:100%}
+.gtools input::placeholder{color:#9a9384}
+.gup{position:relative;display:inline-flex}
+.gup input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.gup:focus-within{outline:3px solid var(--mango);outline-offset:3px;border-radius:999px}
+.gsw{display:flex;gap:4px}
+.gsw button{width:44px;height:44px;border-radius:999px;border:2px solid transparent;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
+.gsw button span{width:28px;height:28px;border-radius:999px;border:1px solid rgba(243,238,228,.4)}
+.gsw button[aria-pressed="true"]{border-color:var(--paper)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:30px}
+.g{position:relative;background:#221f19;border:1.5px solid transparent;border-radius:22px;padding:14px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--paper);font-family:inherit;transition:border-color .2s,background .2s}
+.g svg{width:100%;height:auto}
+.g b{font-size:15px;font-weight:600}
+.g .glogo{font-family:'Alexandria',sans-serif;font-weight:800;letter-spacing:.02em}
+.g[aria-pressed="true"]{border-color:var(--mango);background:#2b261d}
+.g .tick{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:999px;border:1.5px solid #6E675B;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent}
+.g[aria-pressed="true"] .tick{background:var(--mango);border-color:var(--mango);color:var(--ink)}
+.kit{margin-top:22px;background:#221f19;border-radius:22px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.kit p{margin:0;font-size:15px;line-height:1.5}
+.kit .pill{color:var(--mango)}
+.more{margin-top:18px;font-size:14px;line-height:1.6;color:#d8d1c3}
+</style>
+<section class="sec gifts" id="gifts">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow" style="color:var(--mango);margin-bottom:14px">GIFTS &amp; GIVEAWAYS FOR COMPANIES</div>
+      <h2>Your logo,<br>on everything.</h2>
+      <p class="lede">Branded gifts for teams, events and clients, printed to order in any quantity. Add your logo, pick a colour and build your kit.</p>
+      <div class="gtools">
+        <div class="kfield"><label for="brand">Company name</label><input id="brand" type="text" maxlength="14" placeholder="YOUR LOGO" autocomplete="off"></div>
+        <label class="gup"><span class="pill" style="min-height:54px">Or upload your logo</span><input type="file" id="glogoFile" accept="image/*" aria-label="Upload your logo"></label>
+        <div class="kfield" style="flex:0 0 auto"><span class="lb">Product colour</span><div class="gsw" id="gsw" role="group" aria-label="Product colour"></div></div>
+      </div>
+    </div>
+    <div class="ggrid" id="ggrid"></div>
+    <div class="kit rv"><p id="kitMsg" role="status">Tap the products you want in your kit.</p><span class="pill">Quotes open at launch</span></div>
+    <p class="more rv">Also on request: mouse pads, stickers, desk calendars, badges, and welcome kits for new hires, Ramadan and year-end.</p>
+  </div>
+</section>
+
+<style>
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding-top:48px;padding-bottom:60px}
+footer .logo{display:flex;align-items:center;gap:10px}
+footer .mark{width:52px;height:52px}
+footer .word{font-size:34px}
+footer small{font-size:13px;color:var(--stone)}
+</style>
+<footer><div class="wrap">
+  <div class="logo">@@MARK@@<div><span class="word">mazag<i></i></span><div class="ar" lang="ar" dir="rtl" style="font-size:22px;text-align:left">البس مزاجك</div></div></div>
+  <small>Printed to order · Made in Egypt<br>Concept site. Prices and checkout are not live yet.</small>
+</div></footer>
+
